@@ -1,0 +1,9 @@
+Package: com.local.wxgate
+Name: WXGate
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: 运行时压制微信插件的验证弹窗（不改磁盘文件，保留真实授权）
+Maintainer: local
+Author: local
+Section: Tweaks
+Depends: mobilesubstrate
