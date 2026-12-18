@@ -1,0 +1,43 @@
+name: build-deb
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'WXGate.c'
+      - 'Makefile'
+      - 'control'
+      - '.github/workflows/build-deb.yml'
+
+env:
+  THEOS: ${{ github.workspace }}/theos
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          brew install ldid xz
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          git clone --depth 1 https://github.com/theos/sdks.git "$THEOS/sdks"
+
+      - name: Build tweak
+        run: |
+          export PATH="$THEOS/bin:$PATH"
+          make clean || true
+          make package FINALPACKAGE=1 DEBUG=0
+
+      - name: Collect deb and dylib
+        run: |
+          mkdir -p out
+          find . -name '*.deb' -exec cp {} out/ \;
+          find . -name 'WXGate.dylib' -exec cp {} out/ \;
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wxgate-deb
+          path: out/*
